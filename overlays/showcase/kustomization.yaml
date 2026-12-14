@@ -6,4 +6,4 @@ resources:
   - ../../base
 replicas:
   - name: recommendations-api
-    count: 2
+    count: 1
