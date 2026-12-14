@@ -1,0 +1,11 @@
+# Fixed internal address in front of the pods
+apiVersion: v1
+kind: Service
+metadata:
+  name: recommendations-api
+spec:
+  selector:
+    app: recommendations-api
+  ports:
+    - port: 8080
+      targetPort: 8080

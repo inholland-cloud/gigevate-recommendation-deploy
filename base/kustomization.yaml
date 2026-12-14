@@ -1,0 +1,13 @@
+# Everything that test and showcase have in common
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - route.yaml
+
+# The image version, set in one place for all environments
+images:
+  - name: ghcr.io/inholland-cloud/gigevate-recommendation-api
+    newTag: sha-4a1214c

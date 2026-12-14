@@ -1,0 +1,14 @@
+# Test environment: base + these differences
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: paas-group3-test
+resources:
+  - ../../base
+replicas:
+  - name: recommendations-api
+    count: 1
+
+# To try a new version in test only, temporarily add this (see README, "Release a new version"):
+# images:
+#   - name: ghcr.io/inholland-cloud/gigevate-recommendation-api
+#     newTag: sha-xxxxxxx

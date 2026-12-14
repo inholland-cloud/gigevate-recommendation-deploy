@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recommendations-api
+  labels:
+    app: recommendations-api
+spec:
+  replicas: 1                      # each overlay sets its own number
+  selector:
+    matchLabels:
+      app: recommendations-api
+  template:
+    metadata:
+      labels:
+        app: recommendations-api
+    spec:
+      # No serviceAccountName: the pod uses the "default" ServiceAccount. The pull secret
+      # for the private image is linked to that account in the cluster, not stored in Git.
+      containers:
+        - name: api
+          # No tag here: the tag is set in base/kustomization.yaml ("images:")
+          image: ghcr.io/inholland-cloud/gigevate-recommendation-api
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: recommendations-api-config
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          readinessProbe:          # may this pod receive traffic?
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:           # is this pod still alive, or must it be restarted?
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20

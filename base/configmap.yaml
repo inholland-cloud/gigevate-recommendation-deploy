@@ -1,0 +1,13 @@
+# Weights of the scoring model (F0004), in percent.
+# They MUST add up to 100, otherwise the API refuses to start.
+# Pods read these values only when they start: see "Change the weights" in the README.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: recommendations-api-config
+data:
+  Scoring__Weights__Genre: "30"
+  Scoring__Weights__Budget: "25"
+  Scoring__Weights__Location: "15"
+  Scoring__Weights__Experience: "15"
+  Scoring__Weights__GigHistory: "15"

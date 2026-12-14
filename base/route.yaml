@@ -1,0 +1,15 @@
+# Public HTTPS address of the API.
+# No "host": OpenShift generates a different one for each namespace.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: recommendations-api
+spec:
+  to:
+    kind: Service
+    name: recommendations-api
+  port:
+    targetPort: 8080
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
