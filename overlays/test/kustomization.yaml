@@ -12,3 +12,7 @@ replicas:
 # images:
 #   - name: ghcr.io/inholland-cloud/gigevate-recommendation-api
 #     newTag: sha-xxxxxxx
+
+images:
+  - name: ghcr.io/inholland-cloud/gigevate-recommendation-api
+    newTag: sha-97c0901
