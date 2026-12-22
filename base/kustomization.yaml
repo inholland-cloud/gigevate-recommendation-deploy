@@ -10,4 +10,4 @@ resources:
 # The image version, set in one place for all environments
 images:
   - name: ghcr.io/inholland-cloud/gigevate-recommendation-api
-    newTag: sha-4a1214c
+    newTag: sha-97c0901
