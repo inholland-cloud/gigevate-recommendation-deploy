@@ -8,8 +8,7 @@ replicas:
   - name: recommendations-api
     count: 1
 
-# New version in test only (see README, "Release a new version"): the first version with PostgreSQL
-images:
-  - name: ghcr.io/inholland-cloud/gigevate-recommendation-api
-    newTag: sha-b0c40b1
-
+# To try a new version in test only, temporarily add this (see README, "Release a new version"):
+# images:
+#   - name: ghcr.io/inholland-cloud/gigevate-recommendation-api
+#     newTag: sha-xxxxxxx
