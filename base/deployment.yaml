@@ -25,6 +25,26 @@ spec:
           envFrom:
             - configMapRef:
                 name: recommendations-api-config
+          env:
+            # Connection string for PostgreSQL, built from the Secret "recommendations-db".
+            # Kubernetes fills in $(DB_...) from the variables above it, so the password is never in Git.
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: recommendations-db
+                  key: POSTGRESQL_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: recommendations-db
+                  key: POSTGRESQL_PASSWORD
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: recommendations-db
+                  key: POSTGRESQL_DATABASE
+            - name: ConnectionStrings__Recommendations
+              value: "Host=recommendations-db;Port=5432;Database=$(DB_NAME);Username=$(DB_USER);Password=$(DB_PASSWORD)"
           resources:
             requests:
               cpu: 100m

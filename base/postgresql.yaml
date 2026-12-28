@@ -1,0 +1,83 @@
+# PostgreSQL for events and logs (D0001, D0002): one database per namespace.
+#
+# User, password and database name come from the Secret "recommendations-db".
+# That Secret is created by hand in each namespace (see README, "Database"):
+# never put it in Git, because this repo is public.
+#
+# Only reachable inside the namespace (Service, no Route).
+# sync-wave "-1": Argo CD creates the database first and waits until it is healthy,
+# and only then the API (wave 0).
+apiVersion: v1
+kind: Service
+metadata:
+  name: recommendations-db
+  labels:
+    app: recommendations-db
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  selector:
+    app: recommendations-db
+  ports:
+    - name: postgresql
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: recommendations-db
+  labels:
+    app: recommendations-db
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  serviceName: recommendations-db
+  replicas: 1                      # one database pod; more replicas would NOT copy the data
+  selector:
+    matchLabels:
+      app: recommendations-db
+  template:
+    metadata:
+      labels:
+        app: recommendations-db
+    spec:
+      containers:
+        - name: postgresql
+          # Red Hat sclorg image, built for OpenShift (random user id), same as locally
+          image: quay.io/sclorg/postgresql-16-c10s
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: recommendations-db   # POSTGRESQL_USER, POSTGRESQL_PASSWORD, POSTGRESQL_DATABASE
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/pgsql/data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          readinessProbe:          # does the database accept connections?
+            exec:
+              command: ["/bin/sh", "-c", "pg_isready -h 127.0.0.1 -p 5432"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:           # is the database still alive, or must it be restarted?
+            exec:
+              command: ["/bin/sh", "-c", "pg_isready -h 127.0.0.1 -p 5432"]
+            initialDelaySeconds: 60
+            periodSeconds: 20
+  # The disk of the database (PVC "data-recommendations-db-0").
+  # It stays when the StatefulSet is deleted. Deleting the PVC deletes the data!
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: berry-storage-block   # block storage: the usual choice for a database
+        resources:
+          requests:
+            storage: 1Gi
